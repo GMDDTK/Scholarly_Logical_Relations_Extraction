@@ -1,0 +1,21 @@
+Figure 2. Record of the comparison between IL-P001 and IL-P006
+
+This worked example illustrates review in the original workflow. It was outside the 220-pair supplementary sample. The descriptions below summarize the archived Chinese records.
+
+Profile review
+
+IL-P001 (Cai et al., 2024). The initial profile covered the AI literacy framework and educational pathways. A proposition about developing literacy appeared under both viewpoints and findings. The revision retained it under viewpoints and removed the duplicate from findings.
+
+IL-P006 (Huang et al., 2020). The initial profile concentrated on public information literacy and the principal challenges. Review called for coverage of historical findings and policy recommendations. The revised profile included those findings and viewpoints with supporting passages.
+
+Pairwise inference
+
+The initial judgment was adoption. Both papers describe the resources, physical space and public trust that enable libraries to teach information literacy. The initial account emphasized the continuity of that rationale.
+
+Evidence review and revision
+
+The review identified a further claim in IL-P001. University librarians could use those advantages to offer students and faculty AI resources and professional guidance. The revised record identified the new application as the primary contribution and kept the direction from IL-P001 to IL-P006. The second review accepted extension.
+
+Locating the evidence
+
+IL-P001, published page 76 (PDF page 6), and IL-P006, published page 64 (PDF page 15). See Logical evidence in Online Resource 2 for the original passages and Pair records in Online Resource 3 for the label transition.
