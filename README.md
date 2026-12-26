@@ -1,8 +1,8 @@
 # Scholarly Logical Relations Extraction
 
-Code and supplementary data for *Tracing Knowledge Development through Logical Relations among Highly Cited Papers: Full-Text Evidence from Three Topics in Library and Information Science*.
+Code and supplementary data for *Tracing Knowledge Development through Logical Relations among Highly Cited Papers: A Full-Text Analysis*.
 
-The study compares all within-topic pairs in three collections of Chinese-language journal articles on information literacy, health information, and digital humanities. The workflow uses full-text evidence to select one principal scholarly logical relation for each qualifying pair. An independent citation-matching workflow identifies recorded direct citations between the sampled publication versions.
+The study compares all within-topic pairs in three collections of Chinese-language journal articles on information literacy, health information, and digital humanities. The workflow uses full-text evidence to select one principal scholarly logical relation for each qualifying pair. A separate citation-matching workflow identifies recorded direct citations between the sampled publication versions.
 
 ## Data
 
@@ -33,7 +33,19 @@ The 220 pairs were sampled from the 3,657 automatically accepted decisions. The 
 
 **Correction to Resource 4.** The first-round coding records, evidence and agreement tables replace the previous version. Before discussing differences, the authors agreed on the presence or absence of a relation in 150 of 220 pairs and on the exact label in 123 of 220. Among the 119 pairs both linked, they agreed on the type in 92. The discussion did not change these counts or the 379 relations used in the networks.
 
+The network in Figure 4 includes the outcomes of 18 human referrals. The three added labels and directions were recovered from the archived network graph; the 15 referrals without a link have no separate final rationale in the archive. The author assessment in Figure 3 did not adjudicate these referrals.
+
 The paper uses the final decisions recorded in the workbooks. The archived automated workflow accepted 376 relations. Human review added three. The final citation network excludes two matches to the English version of a report represented in the sample by its Chinese journal translation. The workbooks record these decisions and the underlying evidence. Citation paths and overlap use undirected within-topic projections. Directed logical edges run from the paper performing the scholarly action to the paper documenting the knowledge object. Complementarity is symmetric.
+
+## Reading the network summaries
+
+In the output from `analysis/reproduce_summary.py`:
+
+- `topics.<topic>.paper_roles` separates degree from the role played by each paper. For example, 15 extensions point to DH-P044, while that paper makes one extension itself. A symmetric link counts once at each endpoint.
+- `total.paths_by_type` reproduces Table 6. The 379 logical links comprise 77 pairs with a recorded direct citation, 94 connected only by an indirect path and 208 with no citation path in their collection. The direct coverage denominator is the total for that relation type.
+- `total.all_pair_paths` gives the comparison group for Section 4.3.3. Among 3,543 pairs without a direct citation, 2,385 cross citation components (67.3%). Among the 302 logical links without a direct citation, 208 cross components (68.9%). These are descriptive comparisons within the sampled networks.
+
+The counts retain topic membership. The 150 entries represent 146 publications; six pairs occur in two collections. A recorded link describes a comparison supported by the two texts, not proof of historical influence. A missing path refers only to the sampled publication versions and reference exports.
 
 ## Inspect or rerun the extraction workflow
 

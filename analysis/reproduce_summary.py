@@ -9,7 +9,8 @@ from pathlib import Path
 import networkx as nx
 from openpyxl import load_workbook
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+HERE = Path(__file__).resolve().parent
+DATA = HERE if (HERE / "ESM_2_Citation_and_Logical_Relations.xlsx").is_file() else HERE.parent / "data"
 CORPUS_FILE = "ESM_1_Publication_Dataset.xlsx"
 RELATIONS_FILE = "ESM_2_Citation_and_Logical_Relations.xlsx"
 
@@ -36,6 +37,25 @@ def require(condition, message):
         raise ValueError(message)
 
 
+PATHS = ("direct", "indirect_only", "no_path")
+
+
+def path_class(distance):
+    if distance is None:
+        return "no_path"
+    return "direct" if distance == 1 else "indirect_only"
+
+
+def summarize_paths(counts):
+    """Table 6: classify unordered logical pairs by shortest undirected citation path."""
+    table = {}
+    for label, row in sorted(counts.items()):
+        record = {key: row[key] for key in PATHS}
+        total = sum(record.values())
+        table[label] = dict(record, logical=total, direct_coverage=record["direct"] / total)
+    return table
+
+
 def reconstruct(topic, papers, citations, relations, decisions):
     paper_ids = {item["Topic paper ID"] for item in papers if item["Topic code"] == topic}
     expected_pairs = set(combinations(sorted(paper_ids), 2))
@@ -58,16 +78,30 @@ def reconstruct(topic, papers, citations, relations, decisions):
     path_counts = Counter()
     relation_types = Counter()
     cited_relation_types = Counter()
+    by_type = {}
+    all_paths = Counter()
+    roles = {paper: Counter() for paper in sorted(paper_ids)}
     for relation in relations:
         a, b = relation["Paper A ID"], relation["Paper B ID"]
         label = relation["Principal label"]
         length = shortest_paths[a].get(b)
+        by_type.setdefault(label, Counter())[path_class(length)] += 1
+        if label == "Complementarity":
+            for paper in (a, b):
+                roles[paper]["Complementarity (symmetric)"] += 1
+        else:
+            actor = relation["Logical actor ID"]
+            target = relation["Logical object paper ID"]
+            require({actor, target} == {a, b}, f"{topic}: inconsistent orientation for {a} and {b}")
+            roles[actor][f"{label} (actor)"] += 1
+            roles[target][f"{label} (object)"] += 1
         path_counts[str(length) if length is not None else "no citation path"] += 1
         relation_types[label] += 1
         if length == 1:
             cited_relation_types[label] += 1
 
     for (a, b), row in by_pair.items():
+        all_paths[path_class(shortest_paths[a].get(b))] += 1
         require(
             (row["Logical relation"] == "Yes") == logical_graph.has_edge(a, b)
             and (row["Recorded direct citation"] == "Yes") == citation_graph.has_edge(a, b)
@@ -78,6 +112,9 @@ def reconstruct(topic, papers, citations, relations, decisions):
     logical_count = logical_graph.number_of_edges()
     citation_count = citation_graph.number_of_edges()
     shared = path_counts["1"]
+    require(all(sum(roles[p].values()) == logical_graph.degree(p) for p in paper_ids),
+            f"{topic}: inconsistent paper degrees")
+    require(all_paths["direct"] == citation_count, f"{topic}: inconsistent direct counts")
     return {
         "papers": len(paper_ids),
         "pairs": len(expected_pairs),
@@ -95,6 +132,10 @@ def reconstruct(topic, papers, citations, relations, decisions):
         "logical_relation_counts": dict(relation_types),
         "cited_logical_relation_counts": dict(cited_relation_types),
         "citation_paths_for_logical_pairs": dict(path_counts),
+        "all_pair_paths": {key: all_paths[key] for key in PATHS},
+        "paths_by_type": summarize_paths(by_type),
+        "paper_roles": {p: {"degree": logical_graph.degree(p), "roles": dict(counts)}
+                        for p, counts in roles.items()},
         "logical_connectivity": graph_summary(logical_graph),
         "citation_connectivity": graph_summary(citation_graph),
     }
@@ -152,10 +193,20 @@ def main():
         for group in topics.values():
             counts.update(group[field])
         totals[field] = dict(counts)
+    totals["all_pair_paths"] = {key: sum(topic["all_pair_paths"][key] for topic in topics.values())
+                                for key in PATHS}
+    pooled = {}
+    for topic in topics.values():
+        for label, row in topic["paths_by_type"].items():
+            pooled.setdefault(label, Counter()).update({key: row[key] for key in PATHS})
+    totals["paths_by_type"] = summarize_paths(pooled)
+    for key, field in zip(PATHS, ("shared", "logical_only_with_indirect_citation_path",
+                                 "logical_only_across_citation_components"), strict=True):
+        require(sum(row[key] for row in totals["paths_by_type"].values()) == totals[field],
+                f"Inconsistent pooled counts for {key}")
     print(json.dumps({"topic_entries": len(papers), "distinct_publications": len(publications),
                       "topics": topics, "total": totals}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
     main()
-
